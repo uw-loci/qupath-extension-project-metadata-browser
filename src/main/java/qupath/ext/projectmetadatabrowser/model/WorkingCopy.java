@@ -62,6 +62,9 @@ public final class WorkingCopy {
     /** Internal serial guard so command application and Save don't race. */
     private final Object commandMonitor = new Object();
 
+    /** Project the rows were last loaded from; null before the first load or when none was open. */
+    private Project<BufferedImage> loadedProject;
+
     /**
      * Replace every row from {@code project}. Snapshots each entry's metadata
      * eagerly into a {@link MutableEntryRow} and rebuilds the column-key
@@ -69,6 +72,7 @@ public final class WorkingCopy {
      */
     public void loadFrom(Project<BufferedImage> project) {
         synchronized (commandMonitor) {
+            loadedProject = project;
             rows.clear();
             byId.clear();
             columnKeys.clear();
@@ -97,6 +101,16 @@ public final class WorkingCopy {
             originalColumnKeys.addAll(keys);
             dirty.set(false);
             tick.set(tick.get() + 1);
+        }
+    }
+
+    /**
+     * @return the project passed to the last {@link #loadFrom}, or null if
+     *         none was open. Edits may only be committed to this project.
+     */
+    public Project<BufferedImage> getLoadedProject() {
+        synchronized (commandMonitor) {
+            return loadedProject;
         }
     }
 

@@ -311,6 +311,24 @@ public final class MetadataKeyOperations {
      *         null or blank.
      */
     /**
+     * Commit a working copy's unsaved edits to the project it was loaded
+     * from, whichever project is open now.
+     *
+     * @param workingCopy the working copy to save. Must not be null.
+     * @return a {@link Result} reporting how many entries were mutated.
+     * @throws IllegalStateException if the working copy was not loaded from a project.
+     * @throws IOException if {@code project.syncChanges()} fails; in-memory
+     *                     changes are reverted before the throw.
+     */
+    public static Result commitWorkingCopy(WorkingCopy workingCopy) throws IOException {
+        Objects.requireNonNull(workingCopy, "workingCopy");
+        Project<BufferedImage> project = workingCopy.getLoadedProject();
+        if (project == null)
+            throw new IllegalStateException("The working copy was not loaded from a project");
+        return commitWorkingCopy(project, workingCopy.diff());
+    }
+
+    /**
      * Commit a list of per-entry diffs from a buffered-editor working copy.
      * Same protocol as {@link #renameAcrossProject}: per-entry snapshot,
      * synchronized mutation, single {@code project.syncChanges()}, rollback

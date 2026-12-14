@@ -121,6 +121,28 @@ class CommitWorkingCopyTest {
         assertEquals(0, r.mutated());
     }
 
+    @Test
+    void commitGoesToTheProjectTheWorkingCopyWasLoadedFrom() throws IOException {
+        // Entry ids are a per-project counter, so two projects share ids "1", "2", ...
+        StubEntry a1 = new StubEntry("1", linkedMap("k", "fromA"));
+        StubProject projectA = new StubProject(List.of(a1));
+        StubEntry b1 = new StubEntry("1", linkedMap("k", "fromB"));
+        StubProject projectB = new StubProject(List.of(b1));
+        WorkingCopy wc = new WorkingCopy();
+        wc.loadFrom(projectA);
+        wc.getRowById("1").putWorkingValue("k", "editedInA");
+        wc.applyCommand(new NoOpCmd());
+
+        // QuPath has switched to project B by the time Save runs.
+        Result r = MetadataKeyOperations.commitWorkingCopy(wc);
+
+        assertEquals("fromB", b1.getMetadata().get("k"), "project B must not receive project A's edits");
+        assertEquals(0, projectB.syncCount, "project B must not be saved");
+        assertEquals("editedInA", a1.getMetadata().get("k"));
+        assertEquals(1, projectA.syncCount);
+        assertEquals(1, r.mutated());
+    }
+
     private static final class NoOpCmd implements MetadataCommand {
         @Override public void apply(WorkingCopy wc) { }
         @Override public void undo(WorkingCopy wc) { }

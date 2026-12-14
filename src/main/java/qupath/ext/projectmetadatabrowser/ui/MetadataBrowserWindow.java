@@ -104,7 +104,7 @@ import qupath.lib.projects.ProjectImageEntry;
  * <p>v1.1 reshape: window holds a {@link WorkingCopy} that buffers every
  * edit, an {@link UndoStack} the menu bar reflects, and a Save action that
  * delegates to
- * {@link MetadataKeyOperations#commitWorkingCopy(Project, java.util.List)}.
+ * {@link MetadataKeyOperations#commitWorkingCopy(WorkingCopy)}.
  */
 public class MetadataBrowserWindow {
 
@@ -1441,8 +1441,10 @@ public class MetadataBrowserWindow {
     // ------------------------------------------------------------------
 
     private boolean trySave() {
-        Project<BufferedImage> project = qupath.getProject();
+        // The project the edits belong to; QuPath may already show another one.
+        Project<BufferedImage> project = workingCopy.getLoadedProject();
         if (project == null) {
+            logger.error("Save requested but the table was not loaded from a project");
             Dialogs.showErrorNotification("Project Metadata Browser",
                     "No project is open. Open a project before saving.");
             return false;
@@ -1453,7 +1455,7 @@ public class MetadataBrowserWindow {
         int n = workingCopy.unsavedChangeCount();
         MetadataKeyOperations.Result result;
         try {
-            result = MetadataKeyOperations.commitWorkingCopy(project, diffs);
+            result = MetadataKeyOperations.commitWorkingCopy(workingCopy);
         } catch (IOException ex) {
             logger.error("Working-copy save failed; failed entry ids: {}",
                     failedEntryIdsFromDiffs(diffs), ex);
@@ -1479,7 +1481,12 @@ public class MetadataBrowserWindow {
         }
         workingCopy.markClean();
         qupath.refreshProject();
-        showTransientStatusMessage("Saved " + n + (n == 1 ? " change." : " changes."));
+        String saved = "Saved " + n + (n == 1 ? " change" : " changes");
+        if (project != qupath.getProject()) {
+            saved += " to project " + project.getName();
+            logger.info("{}, which is no longer the open project", saved);
+        }
+        showTransientStatusMessage(saved + ".");
         updateTitle();
         updateSaveDiscardMenus();
         return true;
