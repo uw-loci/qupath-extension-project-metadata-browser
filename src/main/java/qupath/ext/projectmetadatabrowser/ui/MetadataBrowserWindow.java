@@ -80,6 +80,7 @@ import qupath.ext.projectmetadatabrowser.Preferences;
 import qupath.ext.projectmetadatabrowser.core.AddColumnCommand;
 import qupath.ext.projectmetadatabrowser.core.BulkSetCellsCommand;
 import qupath.ext.projectmetadatabrowser.core.ImageTypeReader;
+import qupath.ext.projectmetadatabrowser.core.ImageTypeWriter;
 import qupath.ext.projectmetadatabrowser.core.ImportCommand;
 import qupath.ext.projectmetadatabrowser.core.MetadataCommand;
 import qupath.ext.projectmetadatabrowser.core.MetadataKeyOperations;
@@ -850,14 +851,12 @@ public class MetadataBrowserWindow {
                         openData.setImageType(type);
                         entry.saveImageData(openData);
                     } else {
-                        ImageData<BufferedImage> data = entry.readImageData();
-                        data.setImageType(type);
-                        entry.saveImageData(data);
+                        ImageTypeWriter.setImageType(entry, type);
                     }
                     row.setImageType(type);
                 } catch (Exception e) {
-                    logger.warn("Could not set image type on {}: {}", row.getName(), e.toString());
-                    failures.add(row.getName() + ": " + e.getMessage());
+                    logger.error("Could not set image type on {}", row.getName(), e);
+                    failures.add(row.getName() + ": " + (e.getMessage() == null ? e.toString() : e.getMessage()));
                 }
                 done++;
                 final int n = done;
