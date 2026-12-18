@@ -8,7 +8,7 @@ import qupath.lib.gui.prefs.PathPrefs;
  * Persistent user preferences for the Project Metadata Browser. Backed by
  * QuPath's standard preference store via {@link PathPrefs}.
  */
-public final class Preferences {
+public final class MetadataBrowserPreferences {
 
     /**
      * Maximum column width in pixels used by the "Fit Columns" button.
@@ -27,7 +27,7 @@ public final class Preferences {
             PathPrefs.createPersistentPreference(
                     "projectMetadataBrowser.showImageMetadata", true);
 
-    private Preferences() {
+    private MetadataBrowserPreferences() {
         // utility class -- no instances
     }
 }

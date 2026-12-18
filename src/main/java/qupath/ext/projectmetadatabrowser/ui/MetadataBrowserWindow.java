@@ -76,7 +76,7 @@ import javafx.animation.PauseTransition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import qupath.ext.projectmetadatabrowser.Preferences;
+import qupath.ext.projectmetadatabrowser.MetadataBrowserPreferences;
 import qupath.ext.projectmetadatabrowser.core.AddColumnCommand;
 import qupath.ext.projectmetadatabrowser.core.BulkSetCellsCommand;
 import qupath.ext.projectmetadatabrowser.core.ImageTypeReader;
@@ -217,7 +217,7 @@ public class MetadataBrowserWindow {
                         + "Pixel size, size, channels and magnification come from the\n"
                         + "project file; image type is read from each entry's data file\n"
                         + "in the background. Saved across sessions."));
-        imageMetaCheck.selectedProperty().bindBidirectional(Preferences.SHOW_IMAGE_METADATA);
+        imageMetaCheck.selectedProperty().bindBidirectional(MetadataBrowserPreferences.SHOW_IMAGE_METADATA);
         imageMetaCheck.selectedProperty().addListener((obs, o, n) -> {
             setImageColumnsVisible(Boolean.TRUE.equals(n));
             if (Boolean.TRUE.equals(n))
@@ -231,7 +231,7 @@ public class MetadataBrowserWindow {
         topBar.setStyle("-fx-padding: 8;");
 
         Spinner<Integer> maxWidthSpinner = new Spinner<>(80, 2000,
-                Math.max(80, Preferences.MAX_COLUMN_WIDTH.get()), 20);
+                Math.max(80, MetadataBrowserPreferences.MAX_COLUMN_WIDTH.get()), 20);
         maxWidthSpinner.setEditable(true);
         maxWidthSpinner.setPrefWidth(90);
         maxWidthSpinner.setTooltip(new Tooltip(
@@ -239,7 +239,7 @@ public class MetadataBrowserWindow {
                         + "Cells longer than this wrap to multiple lines.\n"
                         + "Saved across sessions."));
         maxWidthSpinner.valueProperty().addListener((obs, o, n) -> {
-            if (n != null) Preferences.MAX_COLUMN_WIDTH.set(n);
+            if (n != null) MetadataBrowserPreferences.MAX_COLUMN_WIDTH.set(n);
         });
         Label maxWidthLabel = new Label("Max column width:");
         maxWidthLabel.setTooltip(new Tooltip(
@@ -503,7 +503,7 @@ public class MetadataBrowserWindow {
         rebuildColumnsPreservingState();
         undoStack.clear();
         imageTypeGeneration.incrementAndGet();
-        if (Preferences.SHOW_IMAGE_METADATA.get())
+        if (MetadataBrowserPreferences.SHOW_IMAGE_METADATA.get())
             ensureImageTypesLoaded();
 
         table.setPlaceholder(new Label(project == null
@@ -640,7 +640,7 @@ public class MetadataBrowserWindow {
     }
 
     private void fitColumnsToContent() {
-        int maxWidth = Math.max(80, Preferences.MAX_COLUMN_WIDTH.get());
+        int maxWidth = Math.max(80, MetadataBrowserPreferences.MAX_COLUMN_WIDTH.get());
         Font font = Font.getDefault();
         double headerPad = 24;
         double cellPad = 16;
@@ -739,7 +739,7 @@ public class MetadataBrowserWindow {
         tc.setEditable(false);
         tc.setUserData(Boolean.FALSE);
         tc.getProperties().put(IMAGE_COL_PROP, Boolean.TRUE);
-        tc.setVisible(Preferences.SHOW_IMAGE_METADATA.get());
+        tc.setVisible(MetadataBrowserPreferences.SHOW_IMAGE_METADATA.get());
         table.getColumns().add(tc);
 
         CheckMenuItem item = new CheckMenuItem(header);
